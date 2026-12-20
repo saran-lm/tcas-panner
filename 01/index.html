@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Daily To-Do List — Starter Frontend (Arrays, Loops &amp; LocalStorage)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ส่วนหัวเว็บ -->
+    <header class="app-header">
+      <div class="header-top">
+        <span class="camp-tag">WEB DEV BOOTCAMP • มก.กพส.</span>
+        <span class="yellow-badge">Starter Frontend (พร้อมเขียน JS)</span>
+      </div>
+      <h1>📝 My Daily To-Do List</h1>
+      <p class="subtitle">
+        หน้าเว็บฝั่ง Frontend เตรียมพร้อมแล้ว — เปิดไฟล์ <code>script.js</code> เพื่อเขียนโค้ด <strong>Arrays, Loops &amp; LocalStorage</strong> สดไปพร้อมกัน!
+      </p>
+    </header>
+
+    <!-- ส่วนที่ 1: กล่องสรุปจำนวนรายการ (JS จะมาอัปเดต #todoCount และ #statusBadge) -->
+    <section class="card bg-blue">
+      <div class="summary-row">
+        <div>
+          <h2 class="card-title">📋 สรุปรายการวันนี้</h2>
+          <div id="todoCount" class="summary-text">ยังไม่ได้เชื่อมข้อมูล JS (เปิด F12 ดู Console)</div>
+        </div>
+        <span id="statusBadge" class="yellow-badge">รอเขียน JS...</span>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 2: ฟอร์มกรอกข้อมูล (ดัก Event submit ที่ #todoForm) -->
+    <section class="card bg-yellow">
+      <h2 class="card-title">➕ เพิ่มสิ่งที่ต้องทำ</h2>
+      <form id="todoForm" class="todo-form">
+        <input
+          id="input"
+          class="field"
+          type="text"
+          placeholder="เช่น ทำการบ้านคณิต, ซื้อขนม, รดน้ำต้นไม้..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-brutal dark">+ เพิ่มรายการ</button>
+      </form>
+      <div id="errorMsg" class="error-msg"></div>
+    </section>
+
+    <!-- ส่วนที่ 3: แถบหัวข้อ + รายการทั้งหมด (JS จะวน Loop วาด <li> เข้าไปใน #todoList) -->
+    <section>
+      <div class="section-banner">
+        <h2>รายการของฉัน (My To-Do List)</h2>
+        <button type="button" id="clearAllBtn" class="btn-brutal small">ล้างทั้งหมด</button>
+      </div>
+
+      <ul id="todoList" class="todo-list"></ul>
+    </section>
+  </div>
+
+  <!-- เชื่อมไฟล์ JavaScript แยกไว้บรรทัดสุดท้ายก่อนปิด </body> -->
+  <script src="script.js"></script>
+</body>
+</html>

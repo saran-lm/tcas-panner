@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สไลด์คาบเช้าวันที่ 2: DOM &amp; Events (ฉบับนักเรียน) — Web Dev Bootcamp มก.กพส.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #111827;
+      --text: #1E293B;
+      --muted: #475569;
+      --stage-bg: #0F172A;
+      --slide-bg: #FFFFFF;
+      --yellow-pill: #FDE047;
+      --yellow-badge: #FEF08A;
+      --pastel-blue: #DBEAFE;
+      --pastel-yellow: #FEF3C7;
+      --pastel-pink: #FCE7F3;
+      --pastel-green: #DCFCE7;
+      --pastel-red: #FEE2E2;
+      --pastel-purple: #EDE9FE;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage-bg);
+      color: var(--text);
+      font-family: 'Noto Sans Thai', sans-serif;
+    }
+
+    /* ===== 16:9 Stage Scaling ===== */
+    .stage-wrap {
+      position: fixed;
+      inset: 0 0 54px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .slide-viewport {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      position: relative;
+      transform-origin: center center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      border: 3px solid var(--ink);
+      background: var(--slide-bg);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 36px 18px;
+      background: #FFFDF8;
+      overflow: hidden;
+    }
+
+    .slide.is-active { display: flex; }
+
+    /* ===== Top Header & Banner ===== */
+    .slide-top { display: flex; flex-direction: column; gap: 10px; }
+
+    .slide-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #14532D;
+      background: var(--pastel-green);
+      border: 2px solid var(--ink);
+      padding: 4px 12px;
+    }
+
+    .yellow-badge {
+      display: inline-block;
+      background: var(--yellow-badge);
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      white-space: nowrap;
+    }
+
+    .section-banner {
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-banner-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .banner-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--yellow-pill);
+      color: var(--ink);
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    /* ===== Body & Typography ===== */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 0;
+    }
+
+    .slide-h1 {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+
+    .slide-lead {
+      margin: 0;
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    .card {
+      border: 2.5px solid var(--ink);
+      padding: 15px 18px;
+      background: #FFFFFF;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bg-blue { background: var(--pastel-blue); }
+    .bg-yellow { background: var(--pastel-yellow); }
+    .bg-pink { background: var(--pastel-pink); }
+    .bg-green { background: var(--pastel-green); }
+    .bg-red { background: var(--pastel-red); }
+    .bg-purple { background: var(--pastel-purple); }
+    .bg-white { background: #FFFFFF; }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .card-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 15.5px;
+      line-height: 1.55;
+    }
+
+    .card-list li { margin-bottom: 4px; }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1.5px solid var(--ink);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .code-box {
+      margin: 0;
+      padding: 13px 16px;
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 2.5px solid var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-box-light {
+      margin: 0;
+      padding: 11px 14px;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    .tip-box {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-left: 6px solid var(--ink);
+      padding: 8px 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .topic-pill {
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Bug Card */
+    .bug-card {
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      box-shadow: 4px 4px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .bug-head {
+      background: var(--pastel-red);
+      border-bottom: 2px solid var(--ink);
+      padding: 8px 14px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #991B1B;
+    }
+
+    .bug-body {
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Interactive Demo Widgets */
+    .demo-stage {
+      border: 2.5px solid var(--ink);
+      background: #FFFFFF;
+      padding: 16px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .demo-btn {
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      border: 2px solid var(--ink);
+      background: var(--yellow-pill);
+      color: var(--ink);
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .demo-btn:hover { transform: translate(-1px, -1px); }
+    .demo-btn.dark { background: var(--ink); color: #FFFFFF; }
+    .demo-btn.green { background: var(--pastel-green); }
+    .demo-btn.pink { background: var(--pastel-pink); }
+
+    .dom-tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tree-node {
+      border: 2px solid var(--ink);
+      padding: 6px 14px;
+      background: #FFFFFF;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .tree-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--yellow-pill);
+      border: 3px solid var(--ink);
+      padding: 6px 20px;
+      text-align: center;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .hint-panel {
+      display: none;
+      background: #FFFFFF;
+      border: 2px dashed var(--ink);
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .hint-panel.is-open { display: block; }
+
+    /* Footer */
+    .page-footer {
+      border-top: 2px solid var(--ink);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* ===== Presenter Controls ===== */
+    .presenter-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 54px;
+      background: #111827;
+      border-top: 2px solid #334155;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .bar-group { display: flex; align-items: center; gap: 8px; }
+
+    .p-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1.5px solid #475569;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .p-btn:hover { background: #334155; }
+    .p-btn.accent { background: var(--yellow-pill); color: var(--ink); border-color: var(--yellow-pill); }
+
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--yellow-pill);
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    /* Overview Grid Modal */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      padding: 24px 32px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+
+    .overview-modal.is-open { display: flex; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .overview-item {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 2px solid #475569;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .overview-item:hover,
+    .overview-item.is-current {
+      border-color: var(--yellow-pill);
+      background: #273449;
+    }
+
+    .overview-num {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--yellow-pill);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .overview-title { font-size: 14px; font-weight: 700; line-height: 1.4; }
+
+    /* ===== Print / PDF ===== */
+    @media print {
+      @page { size: landscape; margin: 0; }
+      html, body { overflow: visible; height: auto; background: #FFFFFF; }
+      .no-print { display: none !important; }
+      .stage-wrap { position: static; padding: 0; display: block; }
+      .slide-viewport {
+        width: auto;
+        height: auto;
+        transform: none !important;
+        box-shadow: none;
+        border: none;
+      }
+      .slide {
+        position: static;
+        display: flex !important;
+        width: 100vw;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="slide-viewport" id="slideViewport">
+
+      <!-- ==================== SLIDE 1: COVER ==================== -->
+      <section class="slide is-active">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">ภาควิชาวิศวกรรมคอมพิวเตอร์ • คณะวิศวกรรมศาสตร์ กำแพงแสน (มก.กพส.)</span>
+            <span class="yellow-badge">ค่าย 2: Web Dev Bootcamp • วันที่ 2 (09:00–10:30 น.)</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">DOM &amp; Events: คลิกปุ่มคำนวณและแสดงผลสดบนหน้าจอ (Live Code + Starter!)</h2>
+            <span class="banner-pill">DAY 2 MORNING • 90 MIN</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div>
+            <h1 class="slide-h1">DOM &amp; Events ⚡</h1>
+            <p class="slide-lead">ปลุกหน้าเว็บให้มีชีวิต! สั่ง JavaScript จับปุ่ม อ่านค่าจากช่องกรอก คำนวณ และเปลี่ยนหน้าจอสดทันที</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card bg-blue">
+              <h3 class="card-title">🌳 1. รู้จัก DOM &amp; จับ Element</h3>
+              <p style="margin:0;font-size:15.5px;">เชื่อม <span class="chip">script.js</span> และหยิบปุ่ม/ข้อความมาถือในมือด้วย <span class="chip">querySelector</span> / <span class="chip">getElementById</span></p>
+            </div>
+            <div class="card bg-yellow">
+              <h3 class="card-title">🎧 2. Events (click &amp; submit)</h3>
+              <p style="margin:0;font-size:15.5px;">ติดหูฟังให้ปุ่มและฟอร์มด้วย <span class="chip">addEventListener</span> + คาถาหยุดรีเฟรช <span class="chip">e.preventDefault()</span></p>
+            </div>
+            <div class="card bg-pink">
+              <h3 class="card-title">🔢 3. อ่านค่า .value &amp; ดัก Error</h3>
+              <p style="margin:0;font-size:15.5px;">ดึงเลขจากช่องพิมพ์ แปลงด้วย <span class="chip">Number()</span> ตัดช่องว่างด้วย <span class="chip">.trim()</span> และดักช่องว่างก่อนพัง</p>
+            </div>
+            <div class="card bg-green">
+              <h3 class="card-title">🎨 4. อัปเดตหน้าจอสด (Live UI)</h3>
+              <p style="margin:0;font-size:15.5px;">เปลี่ยนข้อความด้วย <span class="chip">textContent</span> และเปลี่ยนสีการ์ด/โหมดสีด้วย <span class="chip">classList</span> / <span class="chip">className</span></p>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            <span class="topic-pill">📅 อาทิตย์ 20 ธ.ค. 2569</span>
+            <span class="topic-pill">⏰ 90 นาที (เรียนสลับทำ 3 รอบสั้น)</span>
+            <span class="topic-pill">📦 โฟลเดอร์ฝึก: dom-events-starter</span>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 1 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 2: BRIDGE ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">DOM &amp; Events</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">จากเมื่อวาน (Console) → วันนี้ (คลิกปุ่มบนหน้าเว็บจริง!)</h2>
+            <span class="banner-pill">THE BRIDGE</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card bg-yellow">
+              <h3 class="card-title">⏪ เมื่อวาน (Day 1)</h3>
+              <ul class="card-list">
+                <li>สร้างหน้าเว็บสวยด้วย HTML + CSS</li>
+                <li>ฝึก JS Logic ใน Console (<span class="chip">F12</span>)</li>
+                <li>ใช้ <span class="chip">let/const</span>, บวกเลข, <span class="chip">if-else</span></li>
+              </ul>
+              <div class="tip-box">ยังคลิกปุ่มบนหน้าเว็บไม่ได้!</div>
+            </div>
+
+            <div class="card bg-green">
+              <h3 class="card-title">⚡ คาบนี้ (09:00–10:30)</h3>
+              <ul class="card-list">
+                <li>เชื่อมไฟล์ <span class="chip">script.js</span> เข้า HTML</li>
+                <li>กดปุ่มแล้วตัวเลข/สีเปลี่ยนสดๆ</li>
+                <li>กรอกคะแนนในฟอร์ม → ตัดเกรดโชว์บนจอ</li>
+              </ul>
+              <div class="tip-box">🔥 เว็บโต้ตอบกับผู้ใช้ได้จริง!</div>
+            </div>
+
+            <div class="card bg-blue">
+              <h3 class="card-title">🚀 ต่อยอดคาบถัดไป</h3>
+              <ul class="card-list">
+                <li><strong>10:30 น.:</strong> Arrays &amp; LocalStorage</li>
+                <li><strong>13:00 น.:</strong> Workshop แอป TCAS</li>
+                <li>ใช้คำสั่งชุดเดียวกัน 100%!</li>
+              </ul>
+              <div class="tip-box">คล่องคาบนี้ = บ่ายทำแอปสบาย!</div>
+            </div>
+          </div>
+
+          <div class="card bg-pink" style="flex-direction:row;align-items:center;justify-content:space-between;gap:16px;">
+            <div>
+              <h3 class="card-title">🔗 เทียบค่าย 1 (MIT App Inventor) → ค่าย 2 (JavaScript)</h3>
+              <p style="margin:4px 0 0;font-size:15.5px;">
+                <span class="chip">When btnCalc.Click</span> = <span class="chip">btnCalc.addEventListener("click", ...)</span>
+                &nbsp;|&nbsp;
+                <span class="chip">set lblResult.Text</span> = <span class="chip">resultEl.textContent = ...</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 2 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 3: SETUP SCRIPT.JS ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">STEP 0 • SETUP</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ขั้นที่ 0: เปิดโปรเจกต์ dom-events-starter &amp; เช็กการเชื่อมไฟล์ script.js</h2>
+            <span class="banner-pill">3-FILE SETUP</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-blue">
+              <h3 class="card-title">📁 โครงสร้าง 3 ไฟล์ใน Starter</h3>
+              <pre class="code-box-light">dom-events-starter/
+├── index.html   (โครงหน้าเว็บ + ป้าย id)
+├── style.css    (แต่งสวยพร้อมแล้ว!)
+└── script.js    (⭐ เราจะเขียนในไฟล์นี้!)</pre>
+              <div class="tip-box">เปิด <span class="chip">index.html</span> ด้วย Live Server แล้วกด <span class="chip">F12 → Console</span> เช็กคำว่า <strong>"JS เชื่อมติดแล้ว!"</strong></div>
+            </div>
+
+            <div class="card bg-yellow">
+              <h3 class="card-title">📌 ทำไมต้องวาง &lt;script&gt; ไว้ท้าย &lt;/body&gt;?</h3>
+              <pre class="code-box">&lt;body&gt;
+  &lt;!-- 1. สร้างปุ่มและช่องกรอก HTML ให้เสร็จก่อน --&gt;
+  &lt;button id="plusBtn"&gt;+1 รอบ&lt;/button&gt;
+
+  &lt;!-- 2. ค่อยโหลด JS มาจับปุ่มตอนท้ายสุด! --&gt;
+  &lt;script src="script.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</pre>
+              <p style="margin:0;font-size:14.5px;font-weight:600;color:#991B1B;">⚠️ ถ้าเอาไปวางบน &lt;head&gt; JS จะวิ่งหาปุ่มไม่เจอ (ได้ค่า null) เพราะหน้าเว็บยังวาดไม่เสร็จ!</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 3 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 4: WHAT IS DOM ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">CONCEPT 1 • DOM</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">DOM คืออะไร? — แผนผังต้นไม้ของหน้าเว็บที่ JS เข้ามาสั่งงานได้!</h2>
+            <span class="banner-pill">WHAT IS DOM?</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-green">
+              <h3 class="card-title">🌳 โครงสร้างต้นไม้ DOM (Document Object Model)</h3>
+              <div class="dom-tree">
+                <div class="tree-node" style="background:var(--yellow-pill);">document (หน้าเว็บทั้งหน้า)</div>
+                <div>↓</div>
+                <div class="tree-node" style="background:var(--pastel-blue);">&lt;body&gt;</div>
+                <div>↓</div>
+                <div class="tree-row">
+                  <div class="tree-node">&lt;h1&gt;</div>
+                  <div class="tree-node" style="background:var(--pastel-pink);">&lt;button id="plusBtn"&gt;</div>
+                  <div class="tree-node" style="background:var(--pastel-yellow);">&lt;input id="workScore"&gt;</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card bg-white">
+              <h3 class="card-title">💡 จำง่ายๆ แค่ 3 ขั้นตอน (สูตรทอง DOM)</h3>
+              <ul class="card-list" style="font-size:16.5px;">
+                <li><strong>1. ติดป้ายชื่อใน HTML:</strong> ใส่ <span class="chip">id="plusBtn"</span></li>
+                <li><strong>2. หยิบมาถือใน JS:</strong> ใช้ <span class="chip">document.querySelector("#plusBtn")</span></li>
+                <li><strong>3. สั่งเปลี่ยนหรือรอฟังคลิก:</strong> เปลี่ยนข้อความ เปลี่ยนสี หรือรอกดปุ่ม!</li>
+              </ul>
+              <div class="tip-box">จำว่า <span class="chip">id</span> ต้องห้ามซ้ำกันในหน้าเดียวกัน และใน JS ต้องพิมพ์ตัวพิมพ์เล็ก-ใหญ่ให้ตรงเป๊ะ!</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 4 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 5: SELECTING ELEMENTS ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 1 • SELECT</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 1: จับของจากหน้าเว็บมาเก็บในตัวแปร (querySelector vs getElementById)</h2>
+            <span class="banner-pill">DOM SELECTION</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-blue">
+              <h3 class="card-title">⭐ แบบที่ 1: querySelector (ใช้เหมือน CSS!)</h3>
+              <pre class="code-box">// ต้องใส่เครื่องหมาย # นำหน้าชื่อ id เสมอ!
+const plusBtn = document.querySelector("#plusBtn");
+const countEl = document.querySelector("#practiceCount");</pre>
+              <div class="tip-box">✅ ข้อดี: จำแบบเดียวจับได้หมด ทั้ง <span class="chip">#id</span>, <span class="chip">.class</span> และ <span class="chip">button</span> (ใช้ในคาบ 10:30 น. ด้วย!)</div>
+            </div>
+
+            <div class="card bg-yellow">
+              <h3 class="card-title">📌 แบบที่ 2: getElementById (เจาะจง id)</h3>
+              <pre class="code-box">// ไม่ต้องใส่เครื่องหมาย # นำหน้า!
+const plusBtn = document.getElementById("plusBtn");
+const countEl = document.getElementById("practiceCount");</pre>
+              <div class="tip-box">✅ ข้อดี: อ่านชื่อคำสั่งแล้วรู้ทันทีว่าหาด้วย id (จะเจอใน Workshop แอป TCAS บ่ายนี้ด้วย!)</div>
+            </div>
+          </div>
+
+          <div class="card bg-red" style="padding:12px 18px;">
+            <p style="margin:0;font-size:15.5px;font-weight:700;">
+              ⚠️ ระวังพิมพ์ผิด: <span class="chip">querySelector("plusBtn")</span> (ลืม <span class="chip">#</span>) หรือ <span class="chip">getElementById("#plusBtn")</span> (เผลอใส่ <span class="chip">#</span>) → จะหาไม่เจอและได้ค่า <span class="chip">null</span>!
+            </p>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 5 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 6: MODIFY DOM + LIVE DEMO ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 2 • CHANGE UI</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 2: สั่งเปลี่ยนข้อความ &amp; เปลี่ยนสีหน้าเว็บสด (ลองกดเดโมสด!)</h2>
+            <span class="banner-pill">LIVE DOM DEMO</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-white">
+              <h3 class="card-title">🛠️ คำสั่งเปลี่ยนหน้าจอที่ใช้บ่อยสุด</h3>
+              <pre class="code-box">// 1. เปลี่ยนข้อความข้างใน
+titleEl.textContent = "ผ่านฉลุย! เกรด A";
+
+// 2. เปลี่ยนสไตล์ตรงๆ (สี หรือความกว้างหลอด %)
+boxEl.style.background = "#DCFCE7";
+progressFill.style.width = "75%";
+
+// 3. สลับคลาส + เช็กคลาส (Dark Mode!)
+document.body.classList.toggle("dark-mode");
+const isDark = document.body.classList.contains("dark-mode");
+
+// 4. เปลี่ยนชุดคลาสของกล่องผลลัพธ์
+cardEl.className = "card result-card status-pass";</pre>
+            </div>
+
+            <div class="demo-stage" id="domDemoBox" style="background:#F8FAFC;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:14px;">🧪 กล่องทดลอง DOM สดบนสไลด์</strong>
+                <span class="yellow-badge" id="domDemoTag">สถานะปกติ</span>
+              </div>
+              <div id="domDemoText" style="font-size:24px;font-weight:800;padding:14px;border:2px dashed #111827;background:#FFFFFF;text-align:center;">
+                สวัสดี! ลองกดปุ่มด้านล่างสิ
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="demo-btn" id="btnDemoText">1. เปลี่ยน textContent</button>
+                <button type="button" class="demo-btn green" id="btnDemoColor">2. เปลี่ยนสีพื้นหลัง</button>
+                <button type="button" class="demo-btn dark" id="btnDemoDark">3. สลับโหมดเข้ม</button>
+                <button type="button" class="demo-btn pink" id="btnDemoReset">รีเซ็ต</button>
+              </div>
+              <div id="domDemoCode" style="font-family:'JetBrains Mono',monospace;font-size:13px;background:#111827;color:#FDE047;padding:8px 12px;">
+                // คลิกปุ่มเพื่อดูคำสั่ง JS ที่ทำงานจริง!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 6 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 7: EVENTS ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 3 • EVENTS</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 3: Event &amp; addEventListener — "ติดหูฟังให้ปุ่มกด!"</h2>
+            <span class="banner-pill">EVENT LISTENER</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <pre class="code-box" style="font-size:16px;">// โครงสร้างมาตรฐาน: ใครถูกกระทำ.addEventListener("เหตุการณ์", () =&gt; { สั่งให้ทำอะไร });
+plusBtn.addEventListener("click", () =&gt; {
+  count = count + 1;
+  practiceCount.textContent = count;
+});</pre>
+
+          <div class="grid-3">
+            <div class="card bg-yellow">
+              <h3 class="card-title">🖱️ "click"</h3>
+              <p style="margin:0;font-size:15px;">ทำงานเมื่อผู้ใช้<strong>คลิกปุ่ม</strong> เช่น ปุ่ม <span class="chip">+1 รอบ</span>, ปุ่มสลับธีม, ปุ่มลบ, ปุ่มล้างค่า</p>
+            </div>
+            <div class="card bg-green">
+              <h3 class="card-title">📨 "submit"</h3>
+              <p style="margin:0;font-size:15px;">ทำงานเมื่อ<strong>ส่งฟอร์ม</strong> (กดปุ่ม Submit หรือกดปุ่ม <strong>Enter</strong> ในช่องพิมพ์!)</p>
+            </div>
+            <div class="card bg-blue">
+              <h3 class="card-title">⌨️ "input" / "change"</h3>
+              <p style="margin:0;font-size:15px;">ทำงานทันทีเมื่อ<strong>พิมพ์ข้อความ</strong>หรือ<strong>ติ๊ก Checkbox</strong> (ได้ใช้ต่อในคาบ 10:30 น.!)</p>
+            </div>
+          </div>
+
+          <div class="tip-box">💡 สังเกต <span class="chip">() =&gt; { ... }</span> คือฟังก์ชันย่อ (Arrow Function) ที่บอกว่า "เมื่อเกิดเหตุการณ์แล้ว ให้รันโค้ดในปีกกานี้!"</div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 7 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 8: PRACTICE ROUND 1 ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">PRACTICE 1 • 09:20–09:30</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">👨‍💻 รอบลงมือทำที่ 1: ปุ่ม +1 รอบ &amp; ปุ่มสลับโหมดสี (Starter Step 1–2)</h2>
+            <span class="banner-pill">MICRO-CYCLE 1</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-blue">
+              <h3 class="card-title">🎯 ภารกิจที่ 1 (ใน dom-events-starter/script.js)</h3>
+              <ul class="card-list" style="font-size:16px;">
+                <li>ดู <strong>STEP 1:</strong> ตัวแปร <span class="chip">plusBtn</span>, <span class="chip">practiceCount</span>, <span class="chip">themeBtn</span> จับมารอไว้แล้ว</li>
+                <li>ทำ <strong>TODO 2.1:</strong> คลิกปุ่ม <span class="chip">+1 รอบ</span> → ตัวเลขเพิ่มทีละ 1</li>
+                <li>ทำ <strong>TODO 2.2:</strong> คลิกปุ่ม <span class="chip">🌙 สลับโหมดสี</span> → สลับคลาส <span class="chip">"dark-mode"</span> บน <span class="chip">document.body</span></li>
+              </ul>
+              <div class="tip-box">🌟 <strong>โบนัสคนเสร็จไว:</strong> ใช้ <span class="chip">document.body.classList.contains("dark-mode")</span> เช็กเพื่อสลับข้อความปุ่มเป็น "☀️ โหมดสว่าง" / "🌙 โหมดมืด"</div>
+            </div>
+
+            <div class="card bg-yellow">
+              <h3 class="card-title">👀 โค้ดต้นแบบที่พาทำสด</h3>
+              <pre class="code-box">let count = 0;
+
+plusBtn.addEventListener("click", () =&gt; {
+  count = count + 1;
+  practiceCount.textContent = count;
+});
+
+themeBtn.addEventListener("click", () =&gt; {
+  document.body.classList.toggle("dark-mode");
+});</pre>
+              <p style="margin:0;font-size:14.5px;font-weight:700;">✅ กดเซฟ → ทดสอบคลิกทั้ง 2 ปุ่ม → ติดแล้วพิมพ์ "1" ในแชท!</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 8 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 9: .VALUE & NUMBER TRAP ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 4 • INPUT VALUE</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 4: อ่านค่าจากช่องกรอก (.value) &amp; ระวังกับดัก "40" + "35" = "4035"!</h2>
+            <span class="banner-pill">VALUE TRAP DEMO</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-pink">
+              <h3 class="card-title">🚨 กฎเหล็กของ input.value</h3>
+              <ul class="card-list" style="font-size:15.5px;">
+                <li>แม้ช่องจะตั้ง <span class="chip">type="number"</span> แต่ <span class="chip">input.value</span> คืนค่าเป็น <strong>ข้อความ (String)</strong> เสมอ!</li>
+                <li>ถ้าจะเอามา<strong>บวกเลข</strong> ต้องแปลงด้วย <span class="chip">Number(...)</span> ก่อนทุกครั้ง</li>
+                <li>ถ้าเป็น<strong>ข้อความชื่อ</strong> ให้ใช้ <span class="chip">.trim()</span> ตัดช่องว่างหัวท้ายทิ้ง</li>
+              </ul>
+              <pre class="code-box-light">const work = Number(workScoreInput.value);
+const exam = Number(examScoreInput.value);
+const total = work + exam; // ได้เลขจริง!</pre>
+            </div>
+
+            <div class="demo-stage" style="background:#FFFBEB;">
+              <strong style="font-size:16px;">🧪 ทดลองสด: คะแนนเก็บ 40 + คะแนนสอบ 35 = ?</strong>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="font-size:13px;font-weight:700;">คะแนนเก็บ</label>
+                  <input id="demoWork" type="number" value="40" style="width:100%;padding:8px;border:2px solid #111827;font-size:16px;font-weight:700;" />
+                </div>
+                <div>
+                  <label style="font-size:13px;font-weight:700;">คะแนนสอบ</label>
+                  <input id="demoExam" type="number" value="35" style="width:100%;padding:8px;border:2px solid #111827;font-size:16px;font-weight:700;" />
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="demo-btn pink" id="btnTrapString">❌ บวกตรงๆ (ลืม Number)</button>
+                <button type="button" class="demo-btn green" id="btnTrapNumber">✅ ใช้ Number() บวก</button>
+              </div>
+              <div id="trapOutput" style="padding:12px;border:2px solid #111827;background:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;text-align:center;">
+                ลองกดปุ่มเปรียบเทียบผลลัพธ์!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 9 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 10: FORM SUBMIT & PREVENTDEFAULT ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 5 • FORM SUBMIT</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 5: ดักส่งฟอร์ม ("submit") + คาถาหยุดรีเฟรช e.preventDefault()</h2>
+            <span class="banner-pill">CRITICAL SKILL</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-green">
+              <h3 class="card-title">✅ โครงสร้างดัก Form Submit ที่ถูกต้อง</h3>
+              <pre class="code-box">scoreForm.addEventListener("submit", (e) =&gt; {
+  // ⭐ คาถาหยุดเวลา: ห้ามหน้าเว็บรีเฟรชเอง!
+  e.preventDefault();
+
+  // อ่านค่า + ล้างช่องพิมพ์ + ย้ายเคอร์เซอร์กลับมาพร้อมพิมพ์ต่อ
+  const name = studentNameInput.value.trim();
+  studentNameInput.value = "";
+  studentNameInput.focus();
+});</pre>
+            </div>
+
+            <div class="card bg-yellow">
+              <h3 class="card-title">🤔 ทำไมต้องใช้ "submit" แทน "click" ที่ปุ่ม?</h3>
+              <ul class="card-list" style="font-size:15.5px;">
+                <li><strong>กด Enter ก็ส่งได้!</strong> ผู้ใช้พิมพ์คะแนนเสร็จกด Enter คำนวณทันที</li>
+                <li><strong>รองรับในคาบ 10:30 น. ด้วย:</strong> แอป To-Do List และแอป TCAS ก็ใช้ <span class="chip">form.addEventListener("submit", (e) =&gt; { e.preventDefault(); ... })</span> เหมือนกันเป๊ะ!</li>
+              </ul>
+              <div class="tip-box">⚠️ ถ้าลืม <span class="chip">e.preventDefault()</span> หน้าเว็บจะกระพริบรีโหลดเองและค่าที่คำนวณจะหายทันที!</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 10 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 11: VALIDATION & RETURN ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">VALIDATION • SAFETY FIRST</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ติดเบรกกันเว็บพัง: ดักช่องว่าง + ดักเลขเกินช่วง ด้วย if และ return;</h2>
+            <span class="banner-pill">GUARD CLAUSE</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-white">
+              <h3 class="card-title">🛡️ 2 ด่านตรวจก่อนคำนวณ</h3>
+              <pre class="code-box">// ด่านที่ 1: เช็กว่าลืมกรอกช่องไหนไหม?
+if (workRaw === "" || examRaw === "") {
+  errorMsg.textContent = "⚠️ กรุณากรอกคะแนนให้ครบ!";
+  return; // 🛑 เป่านกหวีดหยุดตรงนี้เลย!
+}
+
+// ด่านที่ 2: แปลงเป็นเลข แล้วเช็กช่วง 0–50
+const work = Number(workRaw);
+const exam = Number(examRaw);
+if (work &lt; 0 || work &gt; 50 || exam &lt; 0 || exam &gt; 50) {
+  errorMsg.textContent = "⚠️ คะแนนต้องอยู่ระหว่าง 0–50!";
+  return;
+}</pre>
+            </div>
+
+            <div class="card bg-blue">
+              <h3 class="card-title">📣 อธิบายคำสั่ง return; ให้จำง่าย</h3>
+              <ul class="card-list" style="font-size:16px;">
+                <li><strong><span class="chip">||</span> (OR):</strong> แค่เงื่อนไขเดียวผิด ถือว่าไม่ผ่าน!</li>
+                <li><strong><span class="chip">return;</span>:</strong> เหมือนกรรมการ<strong>เป่านกหวีดหยุดเกม</strong> — ออกจากฟังก์ชันทันที ไม่วิ่งลงไปคำนวณบรรทัดข้างล่าง</li>
+                <li><strong>อย่าลืมล้างข้อความแจ้งเตือน:</strong> ใส่ <span class="chip">errorMsg.textContent = "";</span> ไว้ด้านบนสุดทุกครั้งที่กดส่งใหม่</li>
+              </ul>
+              <div class="tip-box">🔥 ท่านี้เอาไปใช้ตรงๆ ใน <span class="chip">gpa.js</span> (ดักเกรด 0–4) ตอน Workshop บ่ายนี้ได้เลย!</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 11 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 12: LIVE CODE STEP 3-4 ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">PRACTICE 2 • 09:40–09:55</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">👨‍💻 รอบลงมือทำที่ 2: เชื่อมฟอร์มคำนวณคะแนนรวมสด (Starter Step 3–4)</h2>
+            <span class="banner-pill">MICRO-CYCLE 2</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-yellow">
+              <h3 class="card-title">📝 ขั้นตอนพาทำสดใน script.js</h3>
+              <ol class="card-list" style="font-size:15.5px;">
+                <li>ผูก <span class="chip">scoreForm.addEventListener("submit", (e) =&gt; { ... })</span></li>
+                <li>ใส่ <span class="chip">e.preventDefault();</span> และล้าง <span class="chip">errorMsg</span></li>
+                <li>อ่านค่าชื่อ + ดักช่องว่าง + แปลง <span class="chip">Number()</span> + ดัก 0–50</li>
+                <li>บวก <span class="chip">const total = work + exam;</span></li>
+                <li>โชว์ผลบนจอด้วย <span class="chip">totalScoreEl.textContent = `${total} / 100`;</span></li>
+              </ol>
+            </div>
+
+            <div class="card bg-green">
+              <h3 class="card-title">🧪 ทดสอบ 3 เคสพร้อมกัน!</h3>
+              <ul class="card-list" style="font-size:15.5px;">
+                <li><strong>เคส 1 (ช่องว่าง):</strong> กดคำนวณเลย → ต้องขึ้นเตือนสีแดง</li>
+                <li><strong>เคส 2 (เลขเกิน):</strong> ใส่คะแนนเก็บ <span class="chip">80</span> → ต้องขึ้นเตือนช่วง 0–50</li>
+                <li><strong>เคส 3 (ปกติ):</strong> ใส่ <span class="chip">42</span> และ <span class="chip">38</span> → จอต้องโชว์ <strong>80 / 100</strong></li>
+              </ul>
+              <div class="tip-box">👍 ใครขึ้น <strong>80 / 100</strong> บนหน้าจอแล้ว พิมพ์ <strong>"80"</strong> ในแชทเลย! เดี๋ยวลุย Challenge ตัดเกรดเปลี่ยนสีกัน!</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 12 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 13: CHALLENGE + TIMER ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">CHALLENGE • 09:55–10:10</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">🎯 Challenge Time! ลองเขียนเองใน Starter (Step 5 + Bonus Reset)</h2>
+            <span class="banner-pill">YOUR TURN • 12 MIN</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-pink">
+              <h3 class="card-title">🏆 โจทย์หลัก (STEP 5): ตัดเกรด + เปลี่ยนสีกล่อง!</h3>
+              <ul class="card-list" style="font-size:15.5px;">
+                <li><strong>ถ้า <span class="chip">total &gt;= 80</span>:</strong> เปลี่ยนสีเขียว (<span class="chip">card result-card status-pass</span>) + โชว์เกรด A</li>
+                <li><strong>ถ้า <span class="chip">total &gt;= 50</span>:</strong> เปลี่ยนสีเหลือง (<span class="chip">card result-card status-mid</span>) + โชว์ผ่านเกณฑ์</li>
+                <li><strong>น้อยกว่า 50:</strong> เปลี่ยนสีแดง (<span class="chip">card result-card status-fail</span>) + ให้กำลังใจ</li>
+                <li>อัปเดตทั้ง <span class="chip">gradeBadge.textContent</span> และ <span class="chip">resultMsg.textContent</span> (ใส่ชื่อเล่น <span class="chip">${name}</span> ด้วย!)</li>
+              </ul>
+              <div class="tip-box">🌟 <strong>Bonus คนเสร็จไว:</strong> ผูกปุ่ม <span class="chip">resetBtn</span> กดแล้วล้างฟอร์มด้วย <span class="chip">scoreForm.reset()</span> และรีเซ็ตกล่องกลับเป็นสีเดิม!</div>
+            </div>
+
+            <div class="demo-stage" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:14px;font-weight:800;margin-bottom:8px;">⏱️ ตัวจับเวลา Challenge</div>
+                <div class="timer-display" id="timerDisplay">12:00</div>
+                <div style="display:flex;gap:8px;margin-top:10px;justify-content:center;">
+                  <button type="button" class="demo-btn green" id="btnTimerStart">▶ เริ่มจับเวลา</button>
+                  <button type="button" class="demo-btn" id="btnTimerPause">⏸ หยุด</button>
+                  <button type="button" class="demo-btn pink" id="btnTimerReset">↺ รีเซ็ต</button>
+                </div>
+              </div>
+
+              <div>
+                <button type="button" class="demo-btn dark" id="btnToggleHint" style="width:100%;">💡 กดเปิดคำใบ้ (สำหรับน้องที่ติด)</button>
+                <div class="hint-panel" id="hintPanel" style="margin-top:8px;">if (total &gt;= 80) {
+  resultCard.className = "card result-card status-pass";
+  gradeBadge.textContent = "🏆 เกรด A";
+  resultMsg.textContent = `สุดยอด ${name}!`;
+} else if (total &gt;= 50) { ... } else { ... }</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 13 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 14: SOLUTION ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SOLUTION • 10:10–10:18</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">✅ เฉลยตัวเต็ม: Step 5 (ตัดเกรดเปลี่ยนสี) &amp; Bonus ปุ่มล้างค่า</h2>
+            <span class="banner-pill">SOLUTION REVEAL</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-green">
+              <h3 class="card-title">✅ เฉลย Step 5: if / else if / else</h3>
+              <pre class="code-box" style="font-size:13.2px;">if (total &gt;= 80) {
+  resultCard.className = "card result-card status-pass";
+  gradeBadge.textContent = "🏆 เกรด A (ดีเยี่ยม!)";
+  resultMsg.textContent = `สุดยอดมาก ${name}!`;
+} else if (total &gt;= 50) {
+  resultCard.className = "card result-card status-mid";
+  gradeBadge.textContent = "✅ ผ่านเกณฑ์ (B–C)";
+  resultMsg.textContent = `เยี่ยมเลย ${name}!`;
+} else {
+  resultCard.className = "card result-card status-fail";
+  gradeBadge.textContent = "💪 ต้องฟิตเพิ่ม";
+  resultMsg.textContent = `สู้ๆ นะ ${name}!`;
+}</pre>
+            </div>
+
+            <div class="card bg-blue">
+              <h3 class="card-title">🌟 เฉลย Bonus: ปุ่มล้างค่า (resetBtn)</h3>
+              <pre class="code-box" style="font-size:13.2px;">resetBtn.addEventListener("click", () =&gt; {
+  scoreForm.reset();
+  errorMsg.textContent = "";
+  resultCard.className = "card result-card";
+  gradeBadge.textContent = "รอคำนวณ...";
+  totalScoreEl.textContent = "-- / 100";
+  resultMsg.textContent = "กรอกข้อมูลด้านบนแล้วกดคำนวณ!";
+});</pre>
+              <div class="tip-box">📦 ทีม TA ส่งโฟลเดอร์ <span class="chip">dom-events-solution</span> ในแชทให้น้องเก็บไว้ตรวจเทียบได้เลย!</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 14 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 15: CREATE ELEMENT & CHECKBOX ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 6 • WORKSHOP PREP</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 6: เสกรายการใหม่ด้วย createElement + appendChild &amp; ติ๊ก Checkbox ("change")</h2>
+            <span class="banner-pill">DYNAMIC DOM DEMO</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-white">
+              <h3 class="card-title">🧱 4 ขั้นตอนสร้าง &lt;li&gt; ใหม่ (ใช้ใน Workshop บ่าย!)</h3>
+              <pre class="code-box" style="font-size:12.8px;">// 1. สร้างกล่อง &lt;li&gt; เปล่าขึ้นมาในหน่วยความจำ
+const li = document.createElement("li");
+li.className = "plan-item";
+
+// 2. ใส่โครง Checkbox + ข้อความ + ปุ่มลบ
+li.innerHTML = `&lt;label&gt;&lt;input type="checkbox" /&gt;
+  &lt;span class="t"&gt;&lt;/span&gt;&lt;/label&gt;&lt;button&gt;ลบ&lt;/button&gt;`;
+li.querySelector(".t").textContent = item.title;
+
+// 3. ผูก Event Checkbox ("change") &amp; ปุ่มลบ ("click")
+li.querySelector("input").addEventListener("change", () =&gt; {
+  togglePlan(index);
+});
+li.querySelector("button").addEventListener("click", () =&gt; {
+  deletePlan(index);
+});
+
+// 4. หย่อน &lt;li&gt; ลงรายการใหญ่บนหน้าจอ!
+planList.appendChild(li);</pre>
+            </div>
+
+            <div class="demo-stage" style="background:#EFF6FF;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;">🧪 เดโมสด: ลองเสก &lt;li&gt; + ติ๊ก "change" + ลบ!</strong>
+                <span class="yellow-badge" id="createDemoCount">0 รายการ</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="demo-btn green" id="btnAddDemoPlan" style="flex:1;">+ เสกหัวข้ออ่านสอบ 1 รายการ</button>
+                <button type="button" class="demo-btn pink" id="btnClearDemoPlan">ล้าง</button>
+              </div>
+              <ul id="createDemoList" style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:110px;"></ul>
+              <div id="createDemoLog" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#111827;color:#FDE047;padding:7px 10px;">
+                // กดปุ่ม "+ เสกหัวข้อ" เพื่อดู createElement + appendChild!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 15 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 16: PROGRESS BAR + MATH.ROUND + UX ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SKILL 7 • PROGRESS BAR &amp; UX</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">ท่าที่ 7: ขยับหลอด Progress Bar (.style.width + Math.round) &amp; ท่าเสริม UX</h2>
+            <span class="banner-pill">WORKSHOP READY</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card bg-yellow">
+              <h3 class="card-title">📊 สูตรหลอด Progress Bar &amp; 2 ท่าเสริม UX</h3>
+              <pre class="code-box" style="font-size:13px;">// 1. คิด % ปัดเศษด้วย Math.round() (ดัก total &gt; 0 กันหาร 0!)
+let percent = 0;
+if (total &gt; 0) {
+  percent = Math.round((doneCount / total) * 100);
+}
+progressFill.style.width = `${percent}%`;
+
+// 2. เช็กว่าเปิดโหมดมืดอยู่ไหมด้วย classList.contains()
+const isDark = document.body.classList.contains("dark-mode");
+themeBtn.textContent = isDark ? "☀️ โหมดสว่าง" : "🌙 โหมดมืด";
+
+// 3. ล้างช่องพิมพ์ + ย้ายเคอร์เซอร์กลับมาพร้อมพิมพ์ต่อ
+planInput.value = "";
+planInput.focus();</pre>
+            </div>
+
+            <div class="demo-stage" id="progDemoCard" style="background:#DBEAFE;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;">🧪 เดโมสด: ขยับหลอด Progress Bar!</strong>
+                <span class="yellow-badge" id="progDemoBadge">💪 กำลังสะสมพลัง</span>
+              </div>
+              <div style="width:100%;height:20px;background:#FFFFFF;border:2px solid #111827;overflow:hidden;">
+                <div id="progDemoFill" style="height:100%;width:0%;background:#22C55E;transition:width 0.25s ease;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;">
+                <span>อ่านจบแล้ว <span id="progDemoDone">0</span> / 4 บท</span>
+                <span id="progDemoPct" style="font-family:'JetBrains Mono',monospace;">0%</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="demo-btn green" id="btnProgPlus">+1 อ่านจบอีกบท</button>
+                <button type="button" class="demo-btn pink" id="btnProgReset">รีเซ็ต 0%</button>
+              </div>
+              <div id="progDemoCode" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#111827;color:#FDE047;padding:7px 10px;">
+                progressFill.style.width = "0%";
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 16 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 17: 4 COMMON BUGS ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">SELF-DEBUGGING</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">🛠️ 4 บั๊กยอดฮิตเรื่อง DOM &amp; Events (เจอเมื่อไร แก้เองได้ใน 10 วิ!)</h2>
+            <span class="banner-pill">TROUBLESHOOTING</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="bug-card">
+              <div class="bug-head">❓ Cannot read properties of null (addEventListener)</div>
+              <div class="bug-body">
+                <div><strong>สาเหตุ:</strong> สะกดชื่อ <span class="chip">id</span> ไม่ตรงกับ HTML, ลืม <span class="chip">#</span> ใน <span class="chip">querySelector</span> หรือวาง <span class="chip">&lt;script&gt;</span> ไว้บน &lt;head&gt;</div>
+                <div><strong>วิธีแก้:</strong> เช็กชื่อ id ให้ตรงเป๊ะ และวาง <span class="chip">&lt;script&gt;</span> ก่อนปิด <span class="chip">&lt;/body&gt;</span></div>
+              </div>
+            </div>
+
+            <div class="bug-card">
+              <div class="bug-head">❓ กดคำนวณแล้วหน้าเว็บกระพริบ ผลลัพธ์หายวับ!</div>
+              <div class="bug-body">
+                <div><strong>สาเหตุ:</strong> ใช้ <span class="chip">submit</span> กับฟอร์ม แต่ลืมหยุดรีเฟรชหน้าเว็บ</div>
+                <div><strong>วิธีแก้:</strong> ใส่ <span class="chip">e.preventDefault();</span> ไว้บรรทัดแรกของฟังก์ชันทันที!</div>
+              </div>
+            </div>
+
+            <div class="bug-card">
+              <div class="bug-head">❓ บวก 40 + 35 แล้วได้ "4035" แทนที่จะได้ 75!</div>
+              <div class="bug-body">
+                <div><strong>สาเหตุ:</strong> ลืมแปลงค่า <span class="chip">.value</span> (ข้อความ) ให้เป็นตัวเลขก่อนบวก</div>
+                <div><strong>วิธีแก้:</strong> ครอบด้วย <span class="chip">Number(input.value)</span> ทุกช่องที่ต้องคำนวณ</div>
+              </div>
+            </div>
+
+            <div class="bug-card">
+              <div class="bug-head">❓ เปลี่ยนสีกล่องแล้วกรอบสีดำ/ระยะห่างพังหมด!</div>
+              <div class="bug-body">
+                <div><strong>สาเหตุ:</strong> เขียน <span class="chip">className = "status-pass"</span> ไปทับคลาสเดิมทิ้งหมด</div>
+                <div><strong>วิธีแก้:</strong> เขียนคลาสเดิมด้วย <span class="chip">"card result-card status-pass"</span> หรือใช้ <span class="chip">classList</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 17 / 18</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLIDE 18: WRAP-UP & HANDOFF ==================== -->
+      <section class="slide">
+        <div class="slide-top">
+          <div class="slide-meta-bar">
+            <span class="org-pill">มก.กพส. • Web Dev Bootcamp</span>
+            <span class="yellow-badge">WRAP-UP &amp; NEXT STEP</span>
+          </div>
+          <div class="section-banner">
+            <h2 class="section-banner-title">สรุป 7 คำสั่งทองคำ DOM &amp; Events → ส่งไม้ต่อเข้าคาบ 10:30 น. &amp; Workshop!</h2>
+            <span class="banner-pill">READY FOR NEXT!</span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="card bg-green">
+            <h3 class="card-title">⭐ 7 คำสั่งที่น้องปลดล็อกแล้วเช้านี้ (เอาไปใช้ได้ครบทั้งวัน!)</h3>
+            <div class="grid-2" style="gap:9px;">
+              <div class="tip-box"><strong>1. จับของ:</strong> <span class="chip">querySelector("#id")</span> / <span class="chip">getElementById("id")</span></div>
+              <div class="tip-box"><strong>2. ฟังเหตุการณ์:</strong> <span class="chip">addEventListener("click" / "submit" / "change")</span></div>
+              <div class="tip-box"><strong>3. หยุดฟอร์มรีเฟรช:</strong> <span class="chip">e.preventDefault()</span> + <span class="chip">.focus()</span></div>
+              <div class="tip-box"><strong>4. อ่านค่าปลอดภัย:</strong> <span class="chip">Number(input.value)</span> &amp; <span class="chip">.trim()</span></div>
+              <div class="tip-box"><strong>5. เปลี่ยนหน้าจอสด:</strong> <span class="chip">.textContent</span>, <span class="chip">.classList.toggle/contains</span>, <span class="chip">.className</span></div>
+              <div class="tip-box"><strong>6. เสกรายการ + หลอด %:</strong> <span class="chip">createElement</span> + <span class="chip">appendChild</span> + <span class="chip">.style.width</span> (<span class="chip">Math.round</span>)</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card bg-blue">
+              <h3 class="card-title">⏭️ คาบต่อไป (10:30–12:00 น.)</h3>
+              <p style="margin:0;font-size:15.5px;"><strong>Arrays, Loops &amp; LocalStorage:</strong> เอา <span class="chip">querySelector</span> + <span class="chip">submit</span> + <span class="chip">createElement</span> เมื่อกี้ไปสร้าง To-Do List ที่กด F5 แล้วไม่หาย!</p>
+            </div>
+            <div class="card bg-yellow">
+              <h3 class="card-title">🚀 Workshop ช่วงบ่าย (13:00–15:00 น.)</h3>
+              <p style="margin:0;font-size:15.5px;"><strong>TCAS Study Planner:</strong> รวมครบทุกท่า (Dark Mode + Progress Bar + Checkbox + LocalStorage) ทำส่งงาน &amp; Deploy ขึ้น <strong>GitHub Pages</strong>!</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="page-footer">
+          <span>ค่าย 2: Web Dev Bootcamp • ภาควิชาวิศวกรรมคอมพิวเตอร์ มก.กพส.</span>
+          <span>สไลด์ 18 / 18</span>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Presenter Controls Bar -->
+  <div class="presenter-bar no-print">
+    <div class="bar-group">
+      <button type="button" class="p-btn" id="btnPrev">← ก่อนหน้า</button>
+      <span class="slide-counter" id="slideCounter">1 / 18</span>
+      <button type="button" class="p-btn" id="btnNext">ถัดไป →</button>
+    </div>
+    <div class="bar-group">
+      <button type="button" class="p-btn" id="btnGrid">🗂️ ภาพรวม (G)</button>
+      <button type="button" class="p-btn" id="btnFullscreen">⛶ เต็มจอ (F)</button>
+      <button type="button" class="p-btn accent" id="btnPrint">🖨️ PDF</button>
+    </div>
+  </div>
+
+  <!-- Overview Grid Modal -->
+  <div class="overview-modal no-print" id="overviewModal">
+    <div style="display:flex;align-items:center;justify-content:space-between;color:#FFFFFF;">
+      <h2 style="margin:0;font-size:20px;">🗂️ ภาพรวมสไลด์ DOM &amp; Events (18 สไลด์)</h2>
+      <button type="button" class="p-btn accent" id="btnCloseGrid">ปิด (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. ระบบควบคุมสไลด์ (16:9 Auto Scale + คีย์ลัด + Grid)
+    // ============================================================
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const viewport = document.getElementById("slideViewport");
+    const stageWrap = document.getElementById("stageWrap");
+    const slideCounter = document.getElementById("slideCounter");
+    const overviewModal = document.getElementById("overviewModal");
+    const overviewGrid = document.getElementById("overviewGrid");
+
+    let currentIndex = 0;
+
+    function scaleStage() {
+      const availW = stageWrap.clientWidth - 24;
+      const availH = stageWrap.clientHeight - 24;
+      const scale = Math.min(availW / 1280, availH / 720, 1.35);
+      viewport.style.transform = `scale(${scale})`;
+    }
+
+    function showSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      currentIndex = index;
+
+      slides.forEach((s, i) => s.classList.toggle("is-active", i === currentIndex));
+      slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
+
+      Array.from(overviewGrid.children).forEach((item, i) => {
+        item.classList.toggle("is-current", i === currentIndex);
+      });
+    }
+
+    function buildOverview() {
+      overviewGrid.innerHTML = "";
+      slides.forEach((s, i) => {
+        const titleEl = s.querySelector(".section-banner-title") || s.querySelector("h1");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "overview-item";
+        btn.innerHTML = `<div class="overview-num">SLIDE ${i + 1}</div><div class="overview-title">${titleEl ? titleEl.textContent : "สไลด์ " + (i + 1)}</div>`;
+        btn.addEventListener("click", () => {
+          showSlide(i);
+          overviewModal.classList.remove("is-open");
+        });
+        overviewGrid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btnPrev").addEventListener("click", () => showSlide(currentIndex - 1));
+    document.getElementById("btnNext").addEventListener("click", () => showSlide(currentIndex + 1));
+    document.getElementById("btnGrid").addEventListener("click", () => overviewModal.classList.toggle("is-open"));
+    document.getElementById("btnCloseGrid").addEventListener("click", () => overviewModal.classList.remove("is-open"));
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); showSlide(currentIndex + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); showSlide(currentIndex - 1); }
+      if (e.key.toLowerCase() === "g") overviewModal.classList.toggle("is-open");
+      if (e.key.toLowerCase() === "f") document.getElementById("btnFullscreen").click();
+      if (e.key === "Escape") {
+        overviewModal.classList.remove("is-open");
+      }
+    });
+
+    window.addEventListener("resize", scaleStage);
+
+    // ============================================================
+    // 2. เดโมสดบนสไลด์ 6 (Live DOM Changer)
+    // ============================================================
+    const domDemoBox = document.getElementById("domDemoBox");
+    const domDemoText = document.getElementById("domDemoText");
+    const domDemoTag = document.getElementById("domDemoTag");
+    const domDemoCode = document.getElementById("domDemoCode");
+    let demoDark = false;
+
+    document.getElementById("btnDemoText").addEventListener("click", () => {
+      domDemoText.textContent = "🎉 ผ่านฉลุย! เกรด A มาแล้ว!";
+      domDemoTag.textContent = "textContent เปลี่ยนแล้ว";
+      domDemoCode.textContent = 'domDemoText.textContent = "🎉 ผ่านฉลุย! เกรด A มาแล้ว!";';
+    });
+
+    document.getElementById("btnDemoColor").addEventListener("click", () => {
+      domDemoBox.style.background = "#DCFCE7";
+      domDemoTag.textContent = "เปลี่ยนสีพื้นหลังแล้ว";
+      domDemoCode.textContent = 'domDemoBox.style.background = "#DCFCE7";';
+    });
+
+    document.getElementById("btnDemoDark").addEventListener("click", () => {
+      demoDark = !demoDark;
+      domDemoBox.style.background = demoDark ? "#1E293B" : "#F8FAFC";
+      domDemoBox.style.color = demoDark ? "#F8FAFC" : "#111827";
+      domDemoText.style.background = demoDark ? "#0F172A" : "#FFFFFF";
+      domDemoText.style.color = demoDark ? "#FDE047" : "#111827";
+      domDemoTag.textContent = demoDark ? "Dark Mode ON" : "Light Mode ON";
+      domDemoCode.textContent = 'document.body.classList.toggle("dark-mode");';
+    });
+
+    document.getElementById("btnDemoReset").addEventListener("click", () => {
+      demoDark = false;
+      domDemoBox.style.background = "#F8FAFC";
+      domDemoBox.style.color = "#111827";
+      domDemoText.style.background = "#FFFFFF";
+      domDemoText.style.color = "#111827";
+      domDemoText.textContent = "สวัสดี! ลองกดปุ่มด้านล่างสิ";
+      domDemoTag.textContent = "สถานะปกติ";
+      domDemoCode.textContent = "// รีเซ็ตกลับเป็นค่าเริ่มต้นเรียบร้อย";
+    });
+
+    // ============================================================
+    // 3. เดโมสดบนสไลด์ 9 (กับดัก "40" + "35" vs Number())
+    // ============================================================
+    const demoWork = document.getElementById("demoWork");
+    const demoExam = document.getElementById("demoExam");
+    const trapOutput = document.getElementById("trapOutput");
+
+    document.getElementById("btnTrapString").addEventListener("click", () => {
+      const res = demoWork.value + demoExam.value;
+      trapOutput.style.background = "#FEE2E2";
+      trapOutput.textContent = `"${demoWork.value}" + "${demoExam.value}" = "${res}" 😱 (ต่อข้อความ!)`;
+    });
+
+    document.getElementById("btnTrapNumber").addEventListener("click", () => {
+      const res = Number(demoWork.value) + Number(demoExam.value);
+      trapOutput.style.background = "#DCFCE7";
+      trapOutput.textContent = `Number(${demoWork.value}) + Number(${demoExam.value}) = ${res} ✅ (บวกเลขจริง!)`;
+    });
+
+    // ============================================================
+    // 4. ตัวจับเวลา Challenge & ปุ่มคำใบ้บนสไลด์ 13
+    // ============================================================
+    let secondsLeft = 12 * 60;
+    let timerId = null;
+    const timerDisplay = document.getElementById("timerDisplay");
+
+    function renderTimer() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    document.getElementById("btnTimerStart").addEventListener("click", () => {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft--;
+          renderTimer();
+        } else {
+          clearInterval(timerId);
+          timerId = null;
+          timerDisplay.textContent = "หมดเวลา!";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("btnTimerPause").addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+    });
+
+    document.getElementById("btnTimerReset").addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      secondsLeft = 12 * 60;
+      renderTimer();
+    });
+
+    document.getElementById("btnToggleHint").addEventListener("click", () => {
+      document.getElementById("hintPanel").classList.toggle("is-open");
+    });
+
+    // ============================================================
+    // 5. เดโมสดบนสไลด์ 15 (createElement + appendChild + change)
+    // ============================================================
+    const createDemoList = document.getElementById("createDemoList");
+    const createDemoCount = document.getElementById("createDemoCount");
+    const createDemoLog = document.getElementById("createDemoLog");
+    const sampleTopics = [
+      "ทบทวน TGAT ภาษาอังกฤษ",
+      "ฝึกทำโจทย์ A-Level คณิต",
+      "สรุปฟิสิกส์ บทไฟฟ้า"
+    ];
+    let demoPlanIdx = 0;
+
+    function updateCreateDemoCount() {
+      createDemoCount.textContent = `${createDemoList.children.length} รายการ`;
+    }
+
+    document.getElementById("btnAddDemoPlan").addEventListener("click", () => {
+      if (createDemoList.children.length >= 3) {
+        createDemoLog.textContent = "// ตัวอย่างเต็ม 3 ข้อแล้ว ลองติ๊ก Checkbox หรือกดลบดู!";
+        return;
+      }
+      const topic = sampleTopics[demoPlanIdx % sampleTopics.length];
+      demoPlanIdx++;
+
+      const li = document.createElement("li");
+      li.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:#FFFFFF;border:2px solid #111827;font-size:14px;font-weight:700;";
+      li.innerHTML = `<label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" style="width:16px;height:16px;" /><span class="t"></span></label><button type="button" class="demo-btn pink" style="padding:2px 8px;font-size:12px;">ลบ</button>`;
+      li.querySelector(".t").textContent = topic;
+
+      li.querySelector('input[type="checkbox"]').addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        li.style.background = checked ? "#DCFCE7" : "#FFFFFF";
+        li.querySelector(".t").style.textDecoration = checked ? "line-through" : "none";
+        createDemoLog.textContent = `checkbox change -> checked = ${checked}`;
+      });
+
+      li.querySelector("button").addEventListener("click", () => {
+        li.remove();
+        updateCreateDemoCount();
+        createDemoLog.textContent = "// ลบ <li> ออกจากรายการแล้ว!";
+      });
+
+      createDemoList.appendChild(li);
+      updateCreateDemoCount();
+      createDemoLog.textContent = `planList.appendChild(li); // เพิ่ม "${topic}"`;
+    });
+
+    document.getElementById("btnClearDemoPlan").addEventListener("click", () => {
+      createDemoList.innerHTML = "";
+      updateCreateDemoCount();
+      createDemoLog.textContent = 'planList.innerHTML = ""; // ล้างกระดานเรียบร้อย';
+    });
+
+    // ============================================================
+    // 6. เดโมสดบนสไลด์ 16 (Progress Bar .style.width + Math.round)
+    // ============================================================
+    const progDemoCard = document.getElementById("progDemoCard");
+    const progDemoBadge = document.getElementById("progDemoBadge");
+    const progDemoFill = document.getElementById("progDemoFill");
+    const progDemoDone = document.getElementById("progDemoDone");
+    const progDemoPct = document.getElementById("progDemoPct");
+    const progDemoCode = document.getElementById("progDemoCode");
+    let demoDoneCount = 0;
+
+    function updateProgDemo() {
+      const pct = Math.round((demoDoneCount / 4) * 100);
+      progDemoDone.textContent = demoDoneCount;
+      progDemoPct.textContent = `${pct}%`;
+      progDemoFill.style.width = `${pct}%`;
+      progDemoCode.textContent = `Math.round((${demoDoneCount} / 4) * 100) => ${pct}% | style.width = "${pct}%"`;
+
+      if (pct === 100) {
+        progDemoCard.style.background = "#DCFCE7";
+        progDemoBadge.textContent = "🏆 อ่านครบ 100% แล้ว!";
+      } else if (pct >= 50) {
+        progDemoCard.style.background = "#FEF08A";
+        progDemoBadge.textContent = "🔥 เกินครึ่งทางแล้ว!";
+      } else {
+        progDemoCard.style.background = "#DBEAFE";
+        progDemoBadge.textContent = "💪 กำลังสะสมพลัง";
+      }
+    }
+
+    document.getElementById("btnProgPlus").addEventListener("click", () => {
+      if (demoDoneCount < 4) demoDoneCount++;
+      updateProgDemo();
+    });
+
+    document.getElementById("btnProgReset").addEventListener("click", () => {
+      demoDoneCount = 0;
+      updateProgDemo();
+    });
+
+    // เริ่มทำงาน
+    buildOverview();
+    showSlide(0);
+    scaleStage();
+  </script>
+</body>
+</html>

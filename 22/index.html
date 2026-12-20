@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Score Checker — Starter (DOM &amp; Events)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ส่วนหัวเว็บ + ปุ่มสลับธีม (ฝึก Step 2: classList.toggle) -->
+    <header class="app-header">
+      <div class="header-top">
+        <span class="camp-tag">WEB DEV BOOTCAMP • มก.กพส.</span>
+        <button type="button" id="themeBtn" class="btn-brutal small">🌙 สลับโหมดสี</button>
+      </div>
+      <h1>🎯 Exam Score Checker (DOM &amp; Events)</h1>
+      <p id="welcomeText" class="subtitle">
+        หน้าเว็บเตรียมพร้อมแล้ว — เปิดไฟล์ <code>script.js</code> เพื่อฝึกเชื่อม DOM &amp; Events ไปพร้อมกัน!
+      </p>
+    </header>
+
+    <!-- ส่วนที่ 1: ปุ่มทักทาย & ตัวนับรอบฝึกโจทย์ (ฝึก Step 1 & Step 2: click + textContent) -->
+    <section class="card bg-blue">
+      <div class="row-between">
+        <div>
+          <h2 class="card-title">⚡ ด่านที่ 1: ฝึกจับปุ่ม &amp; นับรอบฝึกโจทย์</h2>
+          <p class="small-desc">กดปุ่มด้านขวาเพื่อฝึกสั่งให้หน้าเว็บเปลี่ยนตัวเลขสดๆ</p>
+        </div>
+        <div class="counter-controls">
+          <span class="counter-pill">ฝึกไปแล้ว <strong id="practiceCount">0</strong> รอบ</span>
+          <button type="button" id="plusBtn" class="btn-brutal">+1 รอบ</button>
+          <button type="button" id="clear" class="btn-brutal2">clear</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 2: ฟอร์มคำนวณคะแนนสอบ (ฝึก Step 3, 4, 5: submit + e.preventDefault + .value + if-else) -->
+    <section class="card bg-yellow">
+      <h2 class="card-title">🧮 ด่านที่ 2: เครื่องคำนวณคะแนนสอบ &amp; ตัดเกรดสด</h2>
+      <p class="small-desc">กรอกคะแนนเก็บ (เต็ม 50) + คะแนนสอบปลายภาค (เต็ม 50) แล้วกดคำนวณ</p>
+
+      <form id="scoreForm" class="score-form">
+        <div class="field-group">
+          <label for="studentName">ชื่อเล่นของคุณ</label>
+          <input id="studentName" class="field" type="text" placeholder="เช่น น้องมินท์" autocomplete="off" />
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="workScore">คะแนนเก็บ (0 – 50)</label>
+            <input id="workScore" class="field" type="number" min="0" max="50" placeholder="เช่น 42" />
+          </div>
+
+          <div class="field-group">
+            <label for="examScore">คะแนนสอบ (0 – 50)</label>
+            <input id="examScore" class="field" type="number" min="0" max="50" placeholder="เช่น 38" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" id="calcBtn" class="btn-brutal dark">คำนวณคะแนนเลย!</button>
+          <button type="button" id="resetBtn" class="btn-brutal white">ล้างค่า</button>
+        </div>
+
+        <div id="errorMsg" class="error-msg"></div>
+      </form>
+    </section>
+
+    <!-- ส่วนที่ 3: กล่องผลลัพธ์ (JS จะมาเปลี่ยนข้อความใน #totalScore, #gradeBadge, #resultMsg และเปลี่ยนสีกล่อง!) -->
+    <section id="resultCard" class="card result-card">
+      <div class="result-top">
+        <span class="result-label">ผลลัพธ์คะแนนรวม</span>
+        <span id="gradeBadge" class="yellow-badge">รอคำนวณ...</span>
+      </div>
+      <div id="totalScore" class="big-score">-- / 100</div>
+      <p id="resultMsg" class="result-msg">กรอกข้อมูลด้านบนแล้วกดปุ่ม "คำนวณคะแนนเลย!"</p>
+    </section>
+  </div>
+
+  <!-- เชื่อมไฟล์ JavaScript ไว้บรรทัดสุดท้ายก่อนปิด </body> เสมอ -->
+  <script src="script.js"></script>
+</body>
+</html>

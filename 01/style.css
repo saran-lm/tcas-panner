@@ -1,0 +1,273 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink: #111827;
+  --text: #1E293B;
+  --muted: #475569;
+  --yellow-pill: #FDE047;
+  --yellow-badge: #FEF08A;
+  --pastel-blue: #DBEAFE;
+  --pastel-yellow: #FEF3C7;
+  --pastel-green: #DCFCE7;
+  --pastel-red: #FEE2E2;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 28px 16px 48px 16px;
+  background: #F8FAFC;
+  color: var(--text);
+  font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Tahoma', sans-serif;
+  line-height: 1.45;
+}
+
+code {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-variant-ligatures: none;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.app-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 2px solid var(--ink);
+  padding: 22px 26px;
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ===== Header ===== */
+.app-header {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 12px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.camp-tag {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--yellow-pill);
+  padding: 3px 9px;
+  letter-spacing: 0.04em;
+}
+
+.app-header h1 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.yellow-badge {
+  display: inline-block;
+  background: var(--yellow-badge);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* ===== Cards ===== */
+.card {
+  border: 2px solid var(--ink);
+  padding: 13px 16px;
+}
+
+.bg-blue { background: var(--pastel-blue); }
+.bg-yellow { background: var(--pastel-yellow); }
+
+.card-title {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.summary-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ===== Form & Buttons ===== */
+.todo-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.field {
+  font-family: inherit;
+  font-size: 14.5px;
+  border: 2px solid var(--ink);
+  padding: 9px 12px;
+  background: #FFFFFF;
+  color: var(--ink);
+  outline: none;
+}
+
+.field:focus {
+  background: #FFFBEB;
+}
+
+.btn-brutal {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  background: var(--yellow-pill);
+  color: var(--ink);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.btn-brutal.dark {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.btn-brutal.small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.btn-brutal:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.error-msg {
+  color: #B91C1C;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 6px;
+  min-height: 18px;
+}
+
+/* ===== Section Banner ===== */
+.section-banner {
+  background: var(--ink);
+  color: #FFFFFF;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.section-banner h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+/* ===== Live-Code Friendly List Styling ===== */
+/* ออกแบบให้รองรับแม้เขียน <li><span>...</span><button>...</button></li> แบบสั้นๆ ตอนสอนสด */
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 54px;
+}
+
+.todo-list:empty::after {
+  content: "ยังไม่มีรายการ — รอเขียนโค้ดใน script.js หรือลองเพิ่มรายการด้านบน!";
+  display: block;
+  border: 1.5px dashed var(--muted);
+  padding: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+  background: #F8FAFC;
+}
+
+#todoList li {
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#todoList li.is-done {
+  background: var(--pastel-green);
+}
+
+#todoList li span {
+  flex: 1;
+}
+
+#todoList li.is-done span,
+#todoList li .done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+#todoList li button {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1.5px solid var(--ink);
+  background: var(--yellow-badge);
+  color: var(--ink);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+#todoList li button:last-child {
+  background: var(--pastel-red);
+  color: #991B1B;
+}
+
+@media (max-width: 580px) {
+  .todo-form {
+    grid-template-columns: 1fr;
+  }
+}

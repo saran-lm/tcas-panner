@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap');
+
+:root {
+  --ink: #111827;
+  --text: #1E293B;
+  --muted: #475569;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --yellow-pill: #FDE047;
+  --yellow-badge: #FEF08A;
+  --pastel-blue: #DBEAFE;
+  --pastel-yellow: #FEF3C7;
+  --pastel-green: #DCFCE7;
+  --pastel-red: #FEE2E2;
+}
+
+/* โหมดสีเข้ม (สำหรับฝึก classList.toggle("dark-mode") ใน Step 2!) */
+body.dark-mode {
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --text: #F8FAFC;
+  --muted: #CBD5E1;
+  --pastel-blue: #1E3A5F;
+  --pastel-yellow: #3F3314;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 28px 16px 48px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans Thai', sans-serif;
+  line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: #F1F5F9;
+  color: #111827;
+  border: 1px solid #CBD5E1;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 2.5px solid var(--ink);
+  padding: 24px 26px;
+  box-shadow: 6px 6px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.app-header {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 12px;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.camp-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--yellow-pill);
+  padding: 3px 9px;
+}
+
+.app-header h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.subtitle,
+.small-desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.card {
+  border: 2px solid var(--ink);
+  padding: 15px 18px;
+}
+
+.bg-blue { background: var(--pastel-blue); }
+.bg-yellow { background: var(--pastel-yellow); }
+
+.card-title {
+  margin: 0 0 4px;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.counter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.counter-pill {
+  background: #FFFFFF;
+  color: #111827;
+  border: 2px solid var(--ink);
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.score-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-group label {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.field {
+  font-family: inherit;
+  font-size: 14.5px;
+  border: 2px solid var(--ink);
+  padding: 9px 12px;
+  background: #FFFFFF;
+  color: #111827;
+  outline: none;
+}
+
+.field:focus {
+  background: #FFFBEB;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-brutal {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  background: var(--yellow-pill);
+  color: #111827;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+
+.btn-brutal2 {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  background: #de0a26;
+  color: #111827;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+
+
+.btn-brutal.dark {
+  background: var(--ink);
+  color: #FFFFFF;
+  flex: 1;
+}
+
+.btn-brutal.white {
+  background: #FFFFFF;
+  color: #111827;
+}
+
+.btn-brutal.small {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.btn-brutal:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.error-msg {
+  color: #B91C1C;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-height: 20px;
+}
+
+body.dark-mode .error-msg {
+  color: #FCA5A5;
+}
+
+.yellow-badge {
+  display: inline-block;
+  background: var(--yellow-badge);
+  border: 2px solid var(--ink);
+  color: #111827;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+
+/* กล่องผลลัพธ์ + 3 คลาสเปลี่ยนสีตามเกรด (Step 5!) */
+.result-card {
+  background: #F8FAFC;
+  color: #111827;
+}
+
+.result-card.status-pass {
+  background: var(--pastel-green);
+}
+
+.result-card.status-mid {
+  background: var(--pastel-yellow);
+}
+
+.result-card.status-fail {
+  background: var(--pastel-red);
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.result-label {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.big-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 38px;
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+.result-msg {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 580px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+}
